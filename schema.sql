@@ -34,3 +34,22 @@ create policy "Service role write access"
   on public.posts for all
   using (auth.role() = 'service_role')
   with check (auth.role() = 'service_role');
+
+-- Newsletter signups (deal digest)
+create table if not exists public.subscribers (
+  id uuid primary key default gen_random_uuid(),
+  email text not null unique,
+  subscribed_at timestamptz not null default now()
+);
+
+alter table public.subscribers enable row level security;
+
+-- Anon key (site visitors) can insert their own email, nothing else
+create policy "Public insert signup"
+  on public.subscribers for insert
+  with check (true);
+
+-- Only service_role (n8n) can read the list to send digests
+create policy "Service role read access"
+  on public.subscribers for select
+  using (auth.role() = 'service_role');

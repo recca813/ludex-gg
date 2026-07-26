@@ -102,6 +102,9 @@ h2.sec::after{content:"";flex:1;height:1px;background:var(--line)}
 .hero p{color:var(--muted);margin:14px 0 22px;font-size:16.5px;line-height:1.6;max-width:60ch}
 .hero .accent{background:linear-gradient(90deg,var(--coral),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
 @media(max-width:860px){.hwrap{flex-wrap:wrap}.search{order:3;max-width:none;flex-basis:100%}}
+.subform{display:flex;gap:10px;max-width:420px}
+.subform input{border-radius:99px}
+@media(max-width:520px){.subform{flex-direction:column}}
 
 /* ---------- post cards (cartridge signature) ---------- */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px}
@@ -222,6 +225,25 @@ function renderHeader(){
 }
 $("#searchIn").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.value.trim())go("/search/"+encodeURIComponent(e.target.value.trim()))});
 
+/* ---------- newsletter ---------- */
+async function subscribe(e){
+  e.preventDefault();
+  const input=$("#subEmail"),email=input.value.trim();
+  if(!email)return false;
+  const btn=e.target.querySelector("button");
+  btn.disabled=true;
+  const {error}=await sb.from("subscribers").insert({email});
+  btn.disabled=false;
+  if(error){
+    toast(error.code==="23505"?"Already on the list!":"Couldn't sign up — try again");
+  }else{
+    input.value="";
+    toast("You're in! Deals land in your inbox daily.");
+  }
+  return false;
+}
+window.subscribe=subscribe;
+
 /* ---------- shared UI ---------- */
 function dealCard(p){
   return`<a class="cart-card" href="${esc(p.url)}" target="_blank" rel="noopener">
@@ -277,6 +299,10 @@ routes[""]=async()=>{
     <div class="eyebrow">Deals &amp; news, auto-updated</div>
     <h1 class="disp">Never miss a <span class="accent">sale</span>.<br>Never miss the <span class="accent">news</span>.</h1>
     <p>LUDEX tracks PC game price drops and gaming news automatically, so you don't have to check ten sites a day.</p>
+    <form id="subForm" class="subform" onsubmit="return subscribe(event)">
+      <input id="subEmail" type="email" required placeholder="you@email.com" aria-label="Email for deal digest">
+      <button class="btn pri" type="submit">Get the daily digest</button>
+    </form>
   </section>`;
   return`${hero}
     <h2 class="sec">🔥 Latest Deals</h2>${grid(deals,dealCard)}
