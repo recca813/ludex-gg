@@ -153,7 +153,7 @@ body.light .btn.pri{background:var(--coral);color:#fff}
 body.light .btn.gold{background:var(--gold);color:#221a00}
 body.light .thumb .badge{background:rgba(0,0,0,.55);color:#fff}
 body.light .toast{background:#fff;box-shadow:0 12px 30px rgba(50,30,110,.22);color:var(--ink)}
-body.light html{scrollbar-color:#c9bfe8 var(--bg)}
+html.light{scrollbar-color:#c9bfe8 var(--bg)}
 </style>
 </head>
 <body>
@@ -166,6 +166,7 @@ body.light html{scrollbar-color:#c9bfe8 var(--bg)}
   <div class="ticker" aria-hidden="true"><div class="track" id="tickTrack"></div></div>
 </header>
 
+<noscript><div class="empty"><div class="big">⚠️</div>LUDEX needs JavaScript enabled to load deals and news.</div></noscript>
 <main id="view" aria-live="polite"></main>
 
 <footer><b>LUDEX</b> · from the Latin <i>ludus</i> — “game, play.” The latest PC game deals and news, auto-updated.</footer>
@@ -189,7 +190,7 @@ let sb=null;
 /* ---------- theme (per-device) ---------- */
 let THEME="dark";
 function loadTheme(){try{THEME=localStorage.getItem("ludex:theme")||"dark"}catch(e){}applyTheme()}
-function applyTheme(){document.body.classList.toggle("light",THEME==="light")}
+function applyTheme(){document.body.classList.toggle("light",THEME==="light");document.documentElement.classList.toggle("light",THEME==="light")}
 function toggleTheme(){THEME=THEME==="light"?"dark":"light";applyTheme();try{localStorage.setItem("ludex:theme",THEME)}catch(e){}renderHeader();}
 
 /* ---------- toast ---------- */
@@ -310,7 +311,7 @@ routes[""]=async()=>{
 };
 
 routes["search"]=async term=>{
-  const safe=term.replace(/[,()%]/g," ").trim();
+  const safe=term.replace(/[,()%_]/g," ").trim();
   const posts=safe?await q(sb.from("posts").select("*")
     .or(`title.ilike.%${safe}%,summary.ilike.%${safe}%`).order("published_at",{ascending:false}).limit(60)):[];
   return`<h2 class="sec">Results for "${esc(term)}" (${posts.length})</h2>${grid(posts,p=>p.kind==="deal"?dealCard(p):newsCard(p))}`;
