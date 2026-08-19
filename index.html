@@ -169,7 +169,7 @@ html.light{scrollbar-color:#c9bfe8 var(--bg)}
 <noscript><div class="empty"><div class="big">⚠️</div>LUDEX needs JavaScript enabled to load deals and news.</div></noscript>
 <main id="view" aria-live="polite"></main>
 
-<footer><b>LUDEX</b> · from the Latin <i>ludus</i> — “game, play.” The latest PC game deals and news, auto-updated.</footer>
+<footer><b>LUDEX</b> · from the Latin <i>ludus</i> — “game, play.” The latest PC game deals and news, auto-updated.<br>© <span id="copyYear"></span> LUDEX. All rights reserved.</footer>
 
 <div class="toast" id="toast"></div>
 <script>
@@ -190,6 +190,7 @@ let sb=null;
 /* ---------- theme (per-device) ---------- */
 let THEME="dark";
 function loadTheme(){try{THEME=localStorage.getItem("ludex:theme")||"dark"}catch(e){}applyTheme()}
+document.addEventListener("DOMContentLoaded",()=>{const y=$("#copyYear");if(y)y.textContent=new Date().getFullYear()});
 function applyTheme(){document.body.classList.toggle("light",THEME==="light");document.documentElement.classList.toggle("light",THEME==="light")}
 function toggleTheme(){THEME=THEME==="light"?"dark":"light";applyTheme();try{localStorage.setItem("ludex:theme",THEME)}catch(e){}renderHeader();}
 
