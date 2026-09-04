@@ -75,6 +75,22 @@ header{position:sticky;top:0;z-index:50;background:rgba(18,16,31,.85);backdrop-f
 .search{flex:1;max-width:460px;position:relative}
 .search input{padding-left:38px;border-radius:99px}
 .search::before{content:"⌕";position:absolute;left:14px;top:50%;transform:translateY(-54%);font-size:18px;color:var(--muted)}
+.search-drop{position:absolute;top:calc(100% + 8px);left:0;right:0;background:var(--card);border:1px solid var(--line);
+  border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.45);overflow:hidden auto;max-height:70vh;z-index:60}
+.search-drop[hidden]{display:none}
+.sres-row{display:flex;align-items:center;gap:11px;padding:9px 12px;border-bottom:1px solid var(--line)}
+.sres-row:last-of-type{border-bottom:none}
+.sres-row:hover,.sres-row:focus-visible{background:var(--card2)}
+.sres-thumb{width:38px;height:38px;border-radius:8px;flex:none;background-size:cover;background-position:center;
+  background-color:var(--bg2);display:grid;place-items:center;font-size:16px}
+.sres-meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.sres-t{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sres-sub{font-size:11.5px;color:var(--muted);display:flex;gap:8px;align-items:center}
+.sres-sub .sres-price{font-weight:700;color:var(--ink)}
+.sres-empty,.sres-status{padding:16px;text-align:center;font-size:13px;color:var(--muted)}
+.sres-more{display:block;padding:10px 12px;text-align:center;font-size:12.5px;font-weight:600;color:var(--viol);border-top:1px solid var(--line)}
+.sres-more:hover{background:var(--card2)}
+body.light .search-drop{box-shadow:0 18px 40px rgba(50,30,110,.18)}
 .hbtns{margin-left:auto;display:flex;align-items:center;gap:10px}
 .btn{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:99px;font-weight:600;font-size:14px;
   border:1px solid var(--line);background:var(--card);transition:transform .12s,background .15s;white-space:nowrap}
@@ -160,7 +176,7 @@ html.light{scrollbar-color:#c9bfe8 var(--bg)}
 <header>
   <div class="hwrap">
     <a class="logo" href="#/" ><span class="cart"></span><span>LU<b>DEX</b></span></a>
-    <div class="search"><input id="searchIn" placeholder="Search deals, news…" aria-label="Search"></div>
+    <div class="search"><input id="searchIn" placeholder="Search deals, news…" aria-label="Search" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="searchDrop"><div class="search-drop" id="searchDrop" hidden></div></div>
     <div class="hbtns" id="hbtns"></div>
   </div>
   <div class="ticker" aria-hidden="true"><div class="track" id="tickTrack"></div></div>
@@ -225,7 +241,51 @@ function renderHeader(){
   $("#hbtns").innerHTML=`<button class="btn sm ghost" id="themeBtn" title="Toggle theme" aria-label="Toggle light or dark theme">${THEME==="light"?"🌙":"☀️"}</button>`;
   const tb=$("#themeBtn");if(tb)tb.onclick=toggleTheme;
 }
-$("#searchIn").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.value.trim())go("/search/"+encodeURIComponent(e.target.value.trim()))});
+/* ---------- live search dropdown ---------- */
+const searchIn=$("#searchIn"), searchDrop=$("#searchDrop");
+let searchSeq=0, searchDebounce;
+function closeSearchDrop(){searchDrop.hidden=true;searchDrop.innerHTML="";searchIn.setAttribute("aria-expanded","false")}
+function openSearchDrop(html){searchDrop.innerHTML=html;searchDrop.hidden=false;searchIn.setAttribute("aria-expanded","true")}
+function searchRow(p){
+  const sub=p.kind==="deal"
+    ?`${p.price_current!=null?`<span class="sres-price">${money(p.price_current)}</span>`:""}${p.discount_pct?` -${Math.round(p.discount_pct)}%`:""}`
+    :esc(p.store_or_source||"News");
+  return`<a class="sres-row" href="${esc(p.url)}" target="_blank" rel="noopener">
+    <div class="sres-thumb" style="${p.image_url?`background-image:url('${esc(p.image_url)}')`:""}">${p.image_url?"":"🕹️"}</div>
+    <div class="sres-meta"><span class="sres-t">${esc(p.title)}</span><span class="sres-sub">${sub}</span></div>
+  </a>`;
+}
+async function runLiveSearch(term){
+  if(!sb)return;
+  const seq=++searchSeq;
+  const safe=term.replace(/[,()%_]/g," ").trim();
+  if(!safe){closeSearchDrop();return}
+  openSearchDrop(`<div class="sres-status">Searching…</div>`);
+  try{
+    const posts=await q(sb.from("posts").select("*")
+      .or(`title.ilike.%${safe}%,summary.ilike.%${safe}%`).order("published_at",{ascending:false}).limit(6));
+    if(seq!==searchSeq)return;
+    if(!posts.length){openSearchDrop(`<div class="sres-empty">No matches for "${esc(term.trim())}"</div>`);return}
+    openSearchDrop(posts.map(searchRow).join("")+
+      `<a class="sres-more" href="#/search/${encodeURIComponent(term.trim())}">See all results for "${esc(term.trim())}"</a>`);
+  }catch(e){
+    if(seq!==searchSeq)return;
+    console.error(e);
+    openSearchDrop(`<div class="sres-empty">Couldn't search right now.</div>`);
+  }
+}
+searchIn.addEventListener("input",e=>{
+  clearTimeout(searchDebounce);
+  if(!e.target.value.trim()){closeSearchDrop();return}
+  searchDebounce=setTimeout(()=>runLiveSearch(e.target.value),300);
+});
+searchIn.addEventListener("focus",e=>{if(e.target.value.trim())runLiveSearch(e.target.value)});
+searchIn.addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&e.target.value.trim()){clearTimeout(searchDebounce);closeSearchDrop();go("/search/"+encodeURIComponent(e.target.value.trim()))}
+  else if(e.key==="Escape"){clearTimeout(searchDebounce);closeSearchDrop();e.target.blur()}
+});
+searchDrop.addEventListener("click",e=>{if(e.target.closest("a"))closeSearchDrop()});
+document.addEventListener("click",e=>{if(!e.target.closest(".search"))closeSearchDrop()});
 
 /* ---------- newsletter ---------- */
 async function subscribe(e){
