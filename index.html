@@ -244,7 +244,7 @@ function renderHeader(){
 /* ---------- live search dropdown ---------- */
 const searchIn=$("#searchIn"), searchDrop=$("#searchDrop");
 let searchSeq=0, searchDebounce;
-function closeSearchDrop(){searchDrop.hidden=true;searchDrop.innerHTML="";searchIn.setAttribute("aria-expanded","false")}
+function closeSearchDrop(){searchSeq++;searchDrop.hidden=true;searchDrop.innerHTML="";searchIn.setAttribute("aria-expanded","false")}
 function openSearchDrop(html){searchDrop.innerHTML=html;searchDrop.hidden=false;searchIn.setAttribute("aria-expanded","true")}
 function searchRow(p){
   const sub=p.kind==="deal"
@@ -276,7 +276,11 @@ async function runLiveSearch(term){
 }
 searchIn.addEventListener("input",e=>{
   clearTimeout(searchDebounce);
-  if(!e.target.value.trim()){closeSearchDrop();return}
+  if(!e.target.value.trim()){
+    closeSearchDrop();
+    if(location.hash.split("/")[1]==="search")go("/");
+    return;
+  }
   searchDebounce=setTimeout(()=>runLiveSearch(e.target.value),300);
 });
 searchIn.addEventListener("focus",e=>{if(e.target.value.trim())runLiveSearch(e.target.value)});
