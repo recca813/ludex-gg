@@ -1,0 +1,10 @@
+{
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "www.ludex-gg.com" }],
+      "destination": "https://ludex-gg.com/$1",
+      "permanent": true
+    }
+  ]
+}
