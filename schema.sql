@@ -2,8 +2,12 @@
 -- Run this in Supabase Dashboard -> SQL Editor -> New query -> Run
 -- This replaces the old game-platform tables (profiles/games/comments/scores/likes/subs)
 -- with a single table for deals + news posts.
+--
+-- WARNING: this is the from-scratch setup for a NEW project. Do NOT re-run the whole
+-- file on the live database. To apply a later change, run only that change's block.
+-- The drop below is commented out so an accidental full run can't wipe live posts.
 
-drop table if exists public.posts cascade;
+-- drop table if exists public.posts cascade;
 
 create table public.posts (
   id uuid primary key default gen_random_uuid(),
