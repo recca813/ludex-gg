@@ -1,0 +1,46 @@
+/* Shared styles for LUDEX static pages (about, privacy, contact). Mirrors index.html tokens. */
+:root{
+  --bg:#12101f; --bg2:#181530; --card:#201c38; --card2:#292350;
+  --ink:#f2eefc; --muted:#9a92b8; --line:rgba(255,255,255,.09);
+  --coral:#ff5470; --gold:#ffc24b; --viol:#a78bfa;
+  --disp:'Bungee',system-ui,sans-serif; --body:'Space Grotesk',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);min-height:100vh;line-height:1.65;
+  background-image:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(167,139,250,.14),transparent),
+  radial-gradient(ellipse 60% 40% at 90% 110%,rgba(255,84,112,.08),transparent)}
+a{color:var(--gold)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+header{position:sticky;top:0;z-index:50;background:rgba(18,16,31,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.hwrap{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 20px}
+.logo{font-family:var(--disp);font-size:22px;letter-spacing:1px;display:flex;align-items:center;gap:9px;color:var(--ink);text-decoration:none}
+.logo .cart{width:26px;height:22px;border-radius:4px 4px 7px 7px;background:linear-gradient(135deg,var(--coral),var(--gold));
+  position:relative;box-shadow:0 0 14px rgba(255,84,112,.5)}
+.logo .cart::after{content:"";position:absolute;inset:5px 6px auto 6px;height:5px;background:var(--bg);border-radius:2px}
+.logo span b{color:var(--gold)}
+.back{color:var(--muted);text-decoration:none;font-size:14px;font-weight:600}
+.back:hover{color:var(--ink)}
+
+main{max-width:760px;margin:0 auto;padding:48px 20px 64px}
+h1{font-family:var(--disp);font-weight:400;font-size:clamp(28px,5vw,40px);line-height:1.15;margin-bottom:8px}
+.updated{color:var(--muted);font-size:14px;margin-bottom:32px}
+h2{font-size:20px;margin:34px 0 10px}
+p,ul{margin-bottom:14px;color:var(--ink)}
+ul{padding-left:22px}
+li{margin-bottom:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin:22px 0}
+.card p:last-child{margin-bottom:0}
+.muted{color:var(--muted)}
+
+footer{border-top:1px solid var(--line);padding:26px 20px;text-align:center;color:var(--muted);font-size:13px}
+footer b{font-family:var(--disp);color:var(--ink);font-weight:400}
+footer nav{margin-top:8px;display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
+footer nav a{color:var(--muted);text-decoration:none}
+footer nav a:hover{color:var(--ink)}
+
+body.light{--bg:#f3f0fa;--bg2:#ffffff;--card:#ffffff;--card2:#ece6f8;--ink:#241d44;--muted:#6a628c;--line:rgba(35,22,80,.13);--gold:#a86b00;
+  background-image:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(167,139,250,.16),transparent),
+  radial-gradient(ellipse 60% 40% at 90% 110%,rgba(255,84,112,.07),transparent)}
+body.light header{background:rgba(243,240,250,.85)}
+body.light .logo span b{color:#c98a00}

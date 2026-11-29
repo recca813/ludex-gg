@@ -153,6 +153,11 @@ body.light .hscroll::-webkit-scrollbar-thumb{background:#c9bfe8}
 .empty .big{font-size:40px;margin-bottom:10px}
 footer{border-top:1px solid var(--line);padding:26px 20px;text-align:center;color:var(--muted);font-size:13px}
 footer b{font-family:var(--disp);color:var(--ink);font-weight:400}
+.fnav{margin-top:8px;display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
+.fnav a{color:var(--muted)}
+.fnav a:hover{color:var(--ink)}
+.hero .subnote{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+.hero .subnote a{text-decoration:underline}
 .toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,80px);background:var(--card2);border:1px solid var(--viol);
   padding:11px 20px;border-radius:99px;font-size:14px;font-weight:600;z-index:200;transition:transform .25s;box-shadow:0 12px 30px rgba(0,0,0,.5)}
 .toast.show{transform:translate(-50%,0)}
@@ -185,7 +190,9 @@ html.light{scrollbar-color:#c9bfe8 var(--bg)}
 <noscript><div class="empty"><div class="big">⚠️</div>LUDEX needs JavaScript enabled to load deals and news.</div></noscript>
 <main id="view" aria-live="polite"></main>
 
-<footer><b>LUDEX</b> · from the Latin <i>ludus</i> — “game, play.” The latest PC game deals and news, auto-updated.<br>© <span id="copyYear"></span> LUDEX. All rights reserved.</footer>
+<footer><b>LUDEX</b> · from the Latin <i>ludus</i> — “game, play.” The latest PC game deals and news, auto-updated.<br>© <span id="copyYear"></span> LUDEX. All rights reserved.
+  <nav class="fnav"><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a></nav>
+</footer>
 
 <div class="toast" id="toast"></div>
 <script>
@@ -369,6 +376,7 @@ routes[""]=async()=>{
       <input id="subEmail" type="email" required placeholder="you@email.com" aria-label="Email for deal digest">
       <button class="btn pri" type="submit">Get the daily digest</button>
     </form>
+    <p class="subnote">One email a day. Unsubscribe anytime. See our <a href="/privacy">privacy policy</a>.</p>
   </section>`;
   return`${hero}
     <h2 class="sec">🔥 Latest Deals</h2>${grid(deals,dealCard)}
